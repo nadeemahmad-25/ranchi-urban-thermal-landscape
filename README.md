@@ -99,8 +99,8 @@ USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USG
 
 #### Administrative boundary sources:
 
-- Ranchi Municipal Corporation ward boundaries (53 wards): Locally supplied boundaries cross-validated against the openly available [Bharatlas Swachh Bharat Mission ward dataset](https://bharatlas.com/view/sbm_wards?bbox=85.253,23.243,85.404,23.428), distributed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
-- Ranchi district boundaries: Obtained from [India-WRIS](https://indiawris.gov.in/wris/#/geoSpatialData) during preliminary study-area assessment.
+- **Ranchi Municipal Corporation ward boundaries (53 wards):** Locally supplied boundaries cross-validated against the openly available [Bharatlas Swachh Bharat Mission ward dataset](https://bharatlas.com/view/sbm_wards?bbox=85.253,23.243,85.404,23.428), distributed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Ranchi district boundaries:** Obtained from [India-WRIS](https://indiawris.gov.in/wris/#/geoSpatialData) during preliminary study-area assessment.
 
 
 #### Scientific context:
