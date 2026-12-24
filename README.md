@@ -104,7 +104,7 @@ USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USG
   [Google My Maps KML dataset](https://www.google.com/maps/d/viewer?mid=1KnAh4ERpaUKLuhi-KFGspipRtwGpTJBW).
 
 - Equivalent ward boundaries were cross-checked against the
-  [Bharatlas Swachh Bharat Mission ward dataset](https://bharatlas.com/view/sbm_wards),
+  [Bharatlas Swachh Bharat Mission ward dataset](https://bharatlas.com/view/sbm_wards?bbox=85.253,23.243,85.404,23.428),
   which is distributed under CC0 1.0.
 
 - Ranchi district boundaries were obtained from
