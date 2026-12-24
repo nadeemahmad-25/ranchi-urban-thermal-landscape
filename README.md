@@ -1,8 +1,8 @@
-# Ranchi Urban Thermal Landscape (2013–2025)
-
-**Seasonal Dynamics of the Urban Thermal Landscape and Surface Urban Heat Island in Ranchi, India (2013–2025)**
+# Seasonal Dynamics of the Urban Thermal Landscape and Surface Urban Heat Island in Ranchi, India (2013–2025)
 
 A reproducible geospatial research portfolio by **Nadeem Ahmad, PhD** | Google Earth Engine · Python · Google Colab
+
+
 
 This project distinguishes absolute surface temperature from the urban–rural thermal contrast and examines seasonal reversals and period-dependent thermal change in a plateau city in eastern India.
 
