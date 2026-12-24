@@ -2,7 +2,7 @@
 
 **Seasonal Dynamics of the Urban Thermal Landscape and Surface Urban Heat Island in Ranchi, India (2013–2025)**
 
-A reproducible geospatial study by **Nadeem Ahmad, PhD** | Google Earth Engine · Python · Google Colab
+A reproducible geospatial study by **Nadeem Ahmad, PhD** | Google Earth Engine · Python · Landsat 8/9
 
 
 
