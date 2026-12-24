@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this research software or workflow, please cite it using the following information."
+title: "Ranchi Urban Thermal Landscape (2013–2025)"
+authors:
+  - family-names: "Ahmad"
+    given-names: "Nadeem"
+type: software
+url: "https://github.com/nadeemahmad-25/ranchi-urban-thermal-landscape"
+repository-code: "https://github.com/nadeemahmad-25/ranchi-urban-thermal-landscape"
+keywords:
+  - land surface temperature
+  - surface urban heat island
+  - urban climate
+  - remote sensing
+  - Google Earth Engine
+  - Python
+  - Ranchi
+  - India
