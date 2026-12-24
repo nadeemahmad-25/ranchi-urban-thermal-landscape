@@ -91,7 +91,7 @@ respective access and redistribution conditions.
 
 USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USGS SRTM; locally supplied Ranchi Municipal Corporation ward boundaries (53). EPSG:32645, 100 m analytical grid, WGS84 geographic graticules on map figures. Full valid municipal surface for LST; fixed 2021 terrestrial masks for SUHI. 
 
-### Administrative boundary sources
+Administrative boundary sources:
 
 - Ranchi Municipal Corporation ward boundaries (53 wards):
   originally obtained from the publicly accessible
@@ -107,7 +107,7 @@ USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USG
 
 The original KML dataset is retained in the private reproducibility bundle. The openly licensed Bharatlas dataset provides an alternative source for accessing the corresponding ward boundaries.
 
-Scientific context:
+#### Scientific context:
 
 - [Shastri et al. (2017)](https://www.nature.com/articles/srep40178).
   Scientific Reports, 7, 40178. DOI: 10.1038/srep40178.
