@@ -89,7 +89,21 @@ respective access and redistribution conditions.
 
 ## Data and limitations
 
-USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USGS SRTM; locally supplied Ranchi Municipal Corporation ward boundaries (53). EPSG:32645, 100 m analytical grid, WGS84 geographic graticules on map figures. Full valid municipal surface for LST; fixed 2021 terrestrial masks for SUHI. The boundary's vintage and redistribution permission must be confirmed before public release of raw geometry or derived material.
+USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USGS SRTM; locally supplied Ranchi Municipal Corporation ward boundaries (53). EPSG:32645, 100 m analytical grid, WGS84 geographic graticules on map figures. Full valid municipal surface for LST; fixed 2021 terrestrial masks for SUHI. 
+
+### Administrative boundary sources
+
+- Ranchi Municipal Corporation ward boundaries (53 wards):
+  [Google My Maps KML dataset](https://www.google.com/maps/d/viewer?mid=1KnAh4ERpaUKLuhi-KFGspipRtwGpTJBW),
+  reportedly sourced from the Ranchi Municipal Corporation website,
+  as documented in this [DataMeet discussion](https://groups.google.com/g/datameet/c/L3_zUxd9c7A).
+
+- Ranchi district boundary, consulted during preliminary
+  study-area assessment:
+  [India-WRIS](https://indiawris.gov.in/wris/#/geoSpatialData).
+
+The original boundary geometry is retained in the private reproducibility bundle. The ward delimitation year and
+redistribution permissions have not been independently confirmed.
 
 Scientific context:
 
