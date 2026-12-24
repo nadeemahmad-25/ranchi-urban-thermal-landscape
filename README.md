@@ -48,12 +48,44 @@ These are sampled daytime surface contrasts, not climatic trends, air-temperatur
 
 ## Reproduce
 
-Use the full private reproducibility bundle, keeping the repository folder next to local-inputs/. The stored inputs have already been verified; no GEE rerun is required. Open the notebook in Colab or run from the repository folder:
+Use the full private reproducibility bundle, keeping the
+repository folder next to `local-inputs/`.
+
+The original input datasets have been verified; no Google
+Earth Engine (GEE) rerun is required to reproduce the
+existing analysis.
+
+Open the notebook in Google Colab or run the following
+commands from the repository folder:
 
     pip install -r requirements.txt
     python code/urban_thermal_landscape.py --input ../local-inputs --output ../reproduced-results
 
-The analysis module enforces the frozen inventory. The delivered figures/tables were generated using the supplied data locally; the consolidated GEE scripts were syntax-checked but not executed live as one combined workflow. Colab-specific execution was not performed here.
+The analysis module enforces the frozen acquisition inventory,
+spatial grid and data coverage requirements.
+
+### Reproducibility validation
+
+The consolidated GEE and Python workflows were
+execution-validated in December 2026 through two stages:
+
+- **Stage A — Analytical reproducibility:** Reproduction
+  in Google Colab using the original verified input datasets.
+- **Stage B — End-to-end reproducibility:** Independent
+  regeneration of GEE inputs followed by execution of the
+  unchanged Python analysis module in Google Colab.
+
+Validation confirmed:
+
+- Numerical equivalence of all nine result tables.
+- Byte-for-byte identity of all six derived GeoTIFF rasters
+  between Stages A and B.
+- Exact agreement of analysis metadata.
+- Successful reproduction of all 31 research figures,
+  with negligible rendering differences.
+
+The private input datasets remain subject to their
+respective access and redistribution conditions.
 
 ## Data and limitations
 
