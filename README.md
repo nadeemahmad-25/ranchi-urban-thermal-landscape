@@ -91,7 +91,7 @@ respective access and redistribution conditions.
 
 USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USGS SRTM; locally supplied Ranchi Municipal Corporation ward boundaries (53). EPSG:32645, 100 m analytical grid, WGS84 geographic graticules on map figures. Full valid municipal surface for LST; fixed 2021 terrestrial masks for SUHI. 
 
-#### Satellite and elevation data sources
+#### Satellite data sources:
 
 - **USGS Landsat 8/9 Collection 2 Tier 1 Level 2:** Public-domain satellite imagery provided by the U.S. Geological Survey. [Dataset citation](https://doi.org/10.5066/P9OGBGM6).
 - **ESA WorldCover 2021 v200:** Distributed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The dataset was processed to derive fixed terrestrial land-cover masks on the analytical grid. [Dataset citation](https://doi.org/10.5281/zenodo.7254221).
