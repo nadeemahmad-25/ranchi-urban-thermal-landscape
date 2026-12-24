@@ -94,16 +94,18 @@ USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USG
 ### Administrative boundary sources
 
 - Ranchi Municipal Corporation ward boundaries (53 wards):
-  [Google My Maps KML dataset](https://www.google.com/maps/d/viewer?mid=1KnAh4ERpaUKLuhi-KFGspipRtwGpTJBW),
-  reportedly sourced from the Ranchi Municipal Corporation website,
-  as documented in this [DataMeet discussion](https://groups.google.com/g/datameet/c/L3_zUxd9c7A).
+  originally obtained from the publicly accessible
+  [Google My Maps KML dataset](https://www.google.com/maps/d/viewer?mid=1KnAh4ERpaUKLuhi-KFGspipRtwGpTJBW).
 
-- Ranchi district boundary, consulted during preliminary
-  study-area assessment:
-  [India-WRIS](https://indiawris.gov.in/wris/#/geoSpatialData).
+- Equivalent ward boundaries were cross-checked against the
+  [Bharatlas Swachh Bharat Mission ward dataset](https://bharatlas.com/view/sbm_wards),
+  which is distributed under CC0 1.0.
 
-The original boundary geometry is retained in the private reproducibility bundle. The ward delimitation year and
-redistribution permissions have not been independently confirmed.
+- Ranchi district boundaries were obtained from
+  [India-WRIS](https://indiawris.gov.in/wris/#/geoSpatialData)
+  during preliminary study-area assessment.
+
+The original KML dataset is retained in the private reproducibility bundle. The openly licensed Bharatlas dataset provides an alternative source for accessing the corresponding ward boundaries.
 
 Scientific context:
 
