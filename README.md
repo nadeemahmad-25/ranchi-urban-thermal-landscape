@@ -58,5 +58,3 @@ The analysis module enforces the frozen inventory. The delivered figures/tables 
 USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USGS SRTM; locally supplied Ranchi Municipal Corporation ward boundaries (53). EPSG:32645, 100 m analytical grid, WGS84 geographic graticules on map figures. Full valid municipal surface for LST; fixed 2021 terrestrial masks for SUHI. The boundary's vintage and redistribution permission must be confirmed before public release of raw geometry or derived material.
 
 Scientific context: [Shastri et al. (2017)](https://doi.org/10.1038/srep40178); [Kumar et al. (2017)](https://doi.org/10.1038/s41598-017-14213-2). This is a portfolio research demonstration, not a published manuscript or a claim of unprecedented novelty.
-
-**Next project (separate):** Urban heat hotspots and intra-urban persistence.
