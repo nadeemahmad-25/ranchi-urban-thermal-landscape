@@ -1,0 +1,328 @@
+// RANCHI UTL | STEP 1 — COVERAGE AUDIT AND FIXED CONTEXT
+// Copy into a NEW GEE Code Editor script. Replace the asset path.
+// Run one batch at a time: 2013–2016, 2017–2019, 2020–2022, 2023–2025.
+// Existing verified exports included in the reproducibility archive; rerun only if needed.
+
+var START = 2013;
+var END = 2016;
+var CRS = 'EPSG:32645';
+var TRANSFORM = [100, 0, 0, 0, -100, 0];
+var grid = {crs: CRS, crsTransform: TRANSFORM};
+var FOLDER = 'Ranchi_UTL_2013_2025';
+var EXPORT_STATIC = true; // true only for the first audit batch
+var suffix = START + '_' + END;
+
+var wards = ee.FeatureCollection(
+  'projects/YOUR_PROJECT/assets/RMC_Ward_Map'
+);
+var city = wards.geometry();
+var studyArea = city.buffer(10000, 1);
+var ruralRing = studyArea.difference(city.buffer(2000, 1), 1);
+Map.centerObject(city, 11);
+
+function mean100(image) {
+  return image.reduceResolution({
+    reducer: ee.Reducer.mean(), maxPixels: 1024
+  }).reproject(grid);
+}
+
+function geometryMask(geometry) {
+  return ee.Image.constant(0).toByte()
+    .setDefaultProjection(grid)
+    .paint(ee.FeatureCollection([ee.Feature(geometry)]), 1)
+    .reproject(grid);
+}
+
+function reduceSum(image) {
+  return image.reduceRegion({
+    reducer: ee.Reducer.sum(),
+    geometry: studyArea, crs: CRS, crsTransform: TRANSFORM,
+    maxPixels: 5e7, tileScale: 4
+  });
+}
+
+// 1. Reproduce the ORIGINAL fixed terrestrial zones.
+var cityMask = geometryMask(city);
+var ringMask = geometryMask(ruralRing);
+var studyMask = geometryMask(studyArea);
+var wc = ee.ImageCollection('ESA/WorldCover/v200')
+  .first().select('Map');
+
+function classFraction(code) {
+  return mean100(wc.eq(code).unmask(0, false));
+}
+var built = classFraction(50);
+var crop = classFraction(40);
+var tree = classFraction(10);
+var excluded = mean100(
+  wc.eq(80).or(wc.eq(90)).or(wc.eq(70)).unmask(0, false)
+);
+var wcValid = mean100(wc.mask().gt(0).unmask(0, false));
+var land = excluded.lt(0.10).and(wcValid.gte(0.99));
+
+var dem = ee.Image('USGS/SRTMGL1_003').select('elevation');
+var elevation = mean100(dem).rename('elevation');
+var slope = mean100(ee.Terrain.slope(dem));
+var preliminaryBuilt = cityMask.eq(1).and(land).and(built.gte(0.60));
+var urbanMedianElevation = ee.Number(
+  elevation.updateMask(preliminaryBuilt).reduceRegion({
+    reducer: ee.Reducer.median(), geometry: city,
+    crs: CRS, crsTransform: TRANSFORM,
+    maxPixels: 5e7, tileScale: 4
+  }).get('elevation')
+);
+var terrainOK = elevation.subtract(urbanMedianElevation)
+  .abs().lte(50).and(slope.lte(5));
+var municipal = cityMask.eq(1).and(land).rename('municipal');
+var urban = preliminaryBuilt.and(terrainOK).rename('urban');
+var ruralBase = ringMask.eq(1).and(land)
+  .and(terrainOK).and(built.lte(0.10));
+var cropland = ruralBase.and(crop.gte(0.60)).rename('cropland');
+var treeCover = ruralBase.and(tree.gte(0.60)).rename('tree_cover');
+var mixedRural = ruralBase.rename('mixed_rural');
+
+var zoneNames = ['municipal', 'urban', 'cropland', 'tree_cover', 'mixed_rural'];
+var refNames = ['urban', 'cropland', 'tree_cover', 'mixed_rural'];
+var zones = ee.Image.cat([municipal, urban, cropland, treeCover, mixedRural])
+  .toByte();
+var zoneCounts = reduceSum(zones);
+var fullCity = cityMask.eq(1).rename('full_city');
+var fullCityCount = ee.Number(reduceSum(fullCity).get('full_city'));
+print('Ward count:', wards.size());
+print('Urban-built median elevation:', urbanMedianElevation);
+print('Original zone counts:', zoneCounts);
+print('Full municipal grid cells:', fullCityCount);
+
+// 2. Candidate Landsat 8/9 Collection 2 surface-temperature products.
+var raw = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2')
+  .merge(ee.ImageCollection('LANDSAT/LC09/C02/T1_L2'))
+  .filterBounds(studyArea)
+  .filterDate(START + '-01-01', (END + 1) + '-01-01')
+  .filter(ee.Filter.eq('PROCESSING_LEVEL', 'L2SP'))
+  .filter(ee.Filter.or(
+    ee.Filter.calendarRange(4, 5, 'month'),
+    ee.Filter.calendarRange(10, 11, 'month')
+  ))
+  .map(function(im) {
+    return im.set('date', im.date().format('YYYY-MM-dd'));
+  });
+print('Candidate products:', raw.size());
+print('Unique candidate dates:', raw.aggregate_array('date').distinct().size());
+
+function aggregate100(band) {
+  var valid = mean100(band.mask().gt(0).unmask(0, false));
+  return mean100(band).updateMask(valid.gte(0.70));
+}
+function index(a, b, name) {
+  return a.subtract(b).divide(a.add(b))
+    .updateMask(a.gte(0).and(b.gte(0)).and(a.add(b).gt(0.0001)))
+    .rename(name);
+}
+
+// 3. Two LST versions: original terrestrial and final full surface.
+function preprocess(im) {
+  var common = im.select('QA_RADSAT').eq(0)
+    .and(im.select('ST_B10').gt(0))
+    .and(im.select('ST_CDIST').gte(100));
+  var terrestrialQA = im.select('QA_PIXEL').bitwiseAnd(191).eq(0)
+    .and(common);
+  var fullQA = im.select('QA_PIXEL').bitwiseAnd(63).eq(0)
+    .and(common);
+
+  var temp = im.select('ST_B10').multiply(0.00341802)
+    .add(149).subtract(273.15);
+
+  var lst = aggregate100(temp.updateMask(terrestrialQA).rename('LST'));
+  var full = aggregate100(temp.updateMask(fullQA).rename('LST_full'))
+    .updateMask(studyMask);
+
+  var sr = im.select(['SR_B4','SR_B5','SR_B6'])
+    .multiply(0.0000275).subtract(0.2).updateMask(terrestrialQA);
+  var ndvi = aggregate100(index(sr.select('SR_B5'), sr.select('SR_B4'), 'NDVI'));
+  var ndmi = aggregate100(index(sr.select('SR_B5'), sr.select('SR_B6'), 'NDMI'));
+  return ee.Image.cat([lst, full, ndvi, ndmi]).toFloat()
+    .copyProperties(im, ['date','system:time_start','LANDSAT_PRODUCT_ID','SPACECRAFT_ID']);
+}
+
+function renamed(image, suffix) {
+  return image.rename(zoneNames.map(function(z) { return z + suffix; }));
+}
+function meanOrMissing(sum, n) {
+  return ee.Algorithms.If(n.gt(0), ee.Number(sum).divide(n.max(1)), -9999);
+}
+
+// 4. Daily (same-date scenes combined) coverage and zonal means.
+function makeDaily(year) {
+  var images = raw.filter(ee.Filter.calendarRange(year, year, 'year'))
+    .map(preprocess);
+  var dates = ee.List(images.aggregate_array('date')).distinct().sort();
+
+  return ee.ImageCollection.fromImages(dates.map(function(d) {
+    d = ee.String(d);
+    var scenes = images.filter(ee.Filter.eq('date', d));
+    var im = scenes.mean().setDefaultProjection(grid);
+    var lst = im.select('LST');
+    var valid = lst.mask().gt(0).unmask(0, false);
+    var joint = im.select(['LST','NDVI','NDMI']).mask()
+      .reduce(ee.Reducer.min()).gt(0).unmask(0, false);
+    var fullValid = im.select('LST_full').mask().gt(0).unmask(0, false);
+
+    // Pack all sums into one reduceRegion call per date.
+    var stats = reduceSum(ee.Image.cat([
+      renamed(zones.multiply(valid), '_n'),
+      renamed(zones.multiply(lst.unmask(0, false)), '_sum'),
+      renamed(zones.multiply(joint), '_joint_n'),
+      renamed(zones.multiply(joint).multiply(lst.unmask(0, false)), '_joint_LST_sum'),
+      renamed(zones.multiply(joint).multiply(im.select('NDVI').unmask(0, false)), '_joint_NDVI_sum'),
+      renamed(zones.multiply(joint).multiply(im.select('NDMI').unmask(0, false)), '_joint_NDMI_sum'),
+      fullCity.multiply(fullValid).rename('full_valid_n')
+    ]));
+
+    var props = ee.Dictionary({});
+    zoneNames.forEach(function(z) {
+      var total = ee.Number(zoneCounts.get(z)).max(1);
+      var n = ee.Number(stats.get(z + '_n'));
+      var jn = ee.Number(stats.get(z + '_joint_n'));
+      props = props.set(z, n.divide(total))
+        .set(z + '_LST', meanOrMissing(stats.get(z + '_sum'), n))
+        .set(z + '_joint_coverage', jn.divide(total));
+      ['LST','NDVI','NDMI'].forEach(function(b) {
+        props = props.set(z + '_joint_' + b,
+          meanOrMissing(stats.get(z + '_joint_' + b + '_sum'), jn));
+      });
+    });
+
+    var minCov = ee.Number(1);
+    var minJoint = ee.Number(1);
+    refNames.forEach(function(z) {
+      minCov = minCov.min(ee.Number(props.get(z)));
+      minJoint = minJoint.min(ee.Number(props.get(z + '_joint_coverage')));
+    });
+    var p1Pass = minCov.gte(0.60);
+    var month = ee.Date(d).get('month');
+
+    return im.set(props).set({
+      record_type: 'date',
+      date: d, year: year, month: month,
+      season: ee.Algorithms.If(ee.Number(month).lte(5), 'Pre', 'Post'),
+      scenes: scenes.size(),
+      sensors: ee.List(scenes.aggregate_array('SPACECRAFT_ID')).distinct().join('|'),
+      product_ids: ee.List(scenes.aggregate_array('LANDSAT_PRODUCT_ID')).join('|'),
+      min_coverage: minCov,
+      p1_pass: p1Pass,
+      p1_joint_pass: p1Pass.and(minJoint.gte(0.60)),
+      full_municipal_date_coverage: ee.Number(stats.get('full_valid_n')).divide(fullCityCount)
+    });
+  }));
+}
+
+// 5. Seasonal repeat coverage on the FINAL full municipal mask.
+// Seed with zero so no-date seasons are handled safely.
+function repeatMask(qualified, season) {
+  var valid = qualified.filter(ee.Filter.eq('season', season))
+    .map(function(im) {
+      return im.select('LST_full').mask().gt(0)
+        .unmask(0, false).rename('valid').toByte();
+    });
+  var zero = ee.Image.constant(0).rename('valid').toByte()
+    .setDefaultProjection(grid);
+  return valid.merge(ee.ImageCollection.fromImages([zero]))
+    .sum().setDefaultProjection(grid).gte(2);
+}
+
+var dateFields = [
+  'record_type','date','year','month','season','scenes','sensors','product_ids',
+  'min_coverage','p1_pass','p1_joint_pass','full_municipal_date_coverage'
+];
+zoneNames.forEach(function(z) {
+  dateFields.push(z, z+'_LST', z+'_joint_coverage',
+    z+'_joint_LST', z+'_joint_NDVI', z+'_joint_NDMI');
+});
+var yearFields = [
+  'candidate_dates','pre_candidates','post_candidates',
+  'p1_pre_dates','p1_post_dates','paired_year',
+  'pre_repeat_fraction','post_repeat_fraction','paired_repeat_fraction',
+  'pre_qualified_dates','post_qualified_dates'
+];
+
+function auditYear(year) {
+  var daily = makeDaily(year);
+  var qualified = daily.filter(ee.Filter.eq('p1_pass', 1));
+  var pre = qualified.filter(ee.Filter.eq('season','Pre'));
+  var post = qualified.filter(ee.Filter.eq('season','Post'));
+  var preRepeat = repeatMask(qualified, 'Pre');
+  var postRepeat = repeatMask(qualified, 'Post');
+  var repeatSums = reduceSum(ee.Image.cat([
+    fullCity.multiply(preRepeat).rename('pre'),
+    fullCity.multiply(postRepeat).rename('post'),
+    fullCity.multiply(preRepeat.and(postRepeat)).rename('paired')
+  ]));
+
+  var summary = ee.Feature(null, {
+    record_type: 'year',
+    year: year,
+    candidate_dates: daily.size(),
+    pre_candidates: daily.filter(ee.Filter.eq('season','Pre')).size(),
+    post_candidates: daily.filter(ee.Filter.eq('season','Post')).size(),
+    p1_pre_dates: pre.size(), p1_post_dates: post.size(),
+    paired_year: pre.size().gte(2).and(post.size().gte(2)),
+    pre_repeat_fraction: ee.Number(repeatSums.get('pre')).divide(fullCityCount),
+    post_repeat_fraction: ee.Number(repeatSums.get('post')).divide(fullCityCount),
+    paired_repeat_fraction: ee.Number(repeatSums.get('paired')).divide(fullCityCount),
+    pre_qualified_dates: ee.List(pre.aggregate_array('date')).sort().join('|'),
+    post_qualified_dates: ee.List(post.aggregate_array('date')).sort().join('|')
+  });
+  var dateTable = ee.FeatureCollection(
+    daily.toList(daily.size().max(1)).map(function(im) {
+      return ee.Feature(null, ee.Image(im).toDictionary(dateFields));
+    })
+  );
+  return dateTable.merge(ee.FeatureCollection([summary]));
+}
+
+// 6. Export audit date rows and annual summary rows.
+var audit = ee.FeatureCollection([]);
+for (var year = START; year <= END; year++) {
+  audit = audit.merge(auditYear(year));
+}
+Export.table.toDrive({
+  collection: audit,
+  description: 'Ranchi_UTL_Coverage_Audit_' + suffix,
+  folder: FOLDER,
+  fileNamePrefix: 'Ranchi_UTL_Coverage_Audit_' + suffix,
+  fileFormat: 'CSV',
+  selectors: dateFields.concat(yearFields)
+});
+print('AUDIT TASK CREATED. Check the CSV before Step 2.');
+
+// 7. Optional one-time static context exports, needed for a clean rebuild.
+if (EXPORT_STATIC) {
+  var frame = ee.Geometry.Rectangle([311400, 2561500, 346900, 2601800], CRS, false);
+  var reference = ee.Image.cat([
+    zones, built.rename('built_fraction'), crop.rename('crop_fraction'),
+    tree.rename('tree_fraction'), classFraction(80).rename('water_fraction'),
+    elevation.rename('elevation'), slope.rename('slope')
+  ]).toFloat().unmask(-9999, false);
+  Export.image.toDrive({
+    image: reference, description: 'Ranchi_P1_Reference_Zones',
+    folder: FOLDER, fileNamePrefix: 'Ranchi_P1_Reference_Zones',
+    region: frame, crs: CRS, crsTransform: TRANSFORM,
+    maxPixels: 5e7, fileFormat: 'GeoTIFF', formatOptions: {noData: -9999}
+  });
+  var wardFeatures = wards.map(function(f) {
+    return ee.Feature(f.geometry(), {zone:'ward', name:f.get('name')});
+  });
+  var contextFeatures = ee.FeatureCollection([
+    ee.Feature(city, {zone:'municipality', name:'Ranchi Municipal Corporation'}),
+    ee.Feature(studyArea, {zone:'study_area', name:'10 km municipal buffer'}),
+    ee.Feature(ruralRing, {zone:'rural_ring', name:'Rural candidate zone'})
+  ]);
+  Export.table.toDrive({
+    collection: wardFeatures.merge(contextFeatures),
+    description: 'Ranchi_P1_Map_Boundaries', folder: FOLDER,
+    fileNamePrefix: 'Ranchi_P1_Map_Boundaries', fileFormat: 'GeoJSON'
+  });
+}
+Map.addLayer(wards.style({color:'FFFF00',fillColor:'00000000',width:1}), {}, 'Municipal wards');
+Map.addLayer(zones.select('urban').selfMask(), {palette:['b43c2e']}, 'Urban built terrestrial reference', false);
+Map.addLayer(zones.select('mixed_rural').selfMask(), {palette:['276a4a']}, 'Mixed rural terrestrial reference', false);

@@ -1,0 +1,9 @@
+scenario,season,qualifying_dates,supported_seasons,median_of_annual_SUHI_C,negative_seasons,positive_seasons
+coverage_60,Pre,40,12,-1.182593179874134,10,2
+coverage_60,Post,35,10,1.3543300448964057,1,9
+coverage_70,Pre,39,12,-1.182593179874134,10,2
+coverage_70,Post,30,9,1.2118627448987862,1,8
+coverage_80,Pre,37,12,-1.3383990495304445,10,2
+coverage_80,Post,27,8,1.298233184879635,1,7
+Landsat8_only,Pre,32,12,-1.3227789098303706,10,2
+Landsat8_only,Post,26,8,1.2092468357594974,1,7

@@ -1,0 +1,56 @@
+{
+  "candidate_dates": 244,
+  "qualifying_dates": 75,
+  "pre_dates": 40,
+  "post_dates": 35,
+  "joint_qualified_dates": 75,
+  "grid": "EPSG:32645,100m",
+  "grid_shape": [
+    403,
+    355
+  ],
+  "municipal_cells": 17483,
+  "municipal_area_km2": 174.83,
+  "reference_year": 2021,
+  "paired_years": [
+    2014,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "supported_seasons": 22,
+  "snapshot_seasons": [
+    "2013-Post",
+    "2015-Post",
+    "2021-Pre",
+    "2021-Post"
+  ],
+  "minimum_reference_coverage": 0.6,
+  "minimum_source_fraction": 0.7,
+  "minimum_dates_per_annual_composite": 2,
+  "period_support": "All 3 annual seasonal composites per period",
+  "LST_display_limits_C": {
+    "Pre": [
+      30,
+      55
+    ],
+    "Post": [
+      20,
+      40
+    ]
+  },
+  "seasonal_difference_limits_C": [
+    0,
+    30
+  ],
+  "SUHI_display_limits_C": [
+    -6,
+    6
+  ]
+}

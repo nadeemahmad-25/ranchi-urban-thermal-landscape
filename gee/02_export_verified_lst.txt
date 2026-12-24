@@ -1,0 +1,190 @@
+// RANCHI UTL | STEP 2 — FROZEN VERIFIED LST PRODUCTION EXPORTS
+// Copy into a NEW GEE script. Replace the asset path.
+// Only use the manifest after matching Step 1 audit. No automatic threshold changes.
+var CRS = 'EPSG:32645';
+var TRANSFORM = [100, 0, 0, 0, -100, 0];
+var grid = {crs: CRS, crsTransform: TRANSFORM};
+var NODATA = -9999;
+var FOLDER = 'Ranchi_UTL_2013_2025';
+
+var wards = ee.FeatureCollection(
+  'projects/YOUR_PROJECT/assets/RMC_Ward_Map'
+);
+var city = wards.geometry();
+var studyArea = city.buffer(10000, 1);
+var frame = ee.Geometry.Rectangle(
+  [311400, 2561500, 346900, 2601800], CRS, false
+);
+
+function mean100(im) {
+  return im.reduceResolution({
+    reducer: ee.Reducer.mean(), maxPixels: 1024
+  }).reproject(grid);
+}
+
+function geometryMask(geometry) {
+  return ee.Image.constant(0).toByte()
+    .setDefaultProjection(grid)
+    .paint(ee.FeatureCollection([ee.Feature(geometry)]), 1)
+    .reproject(grid);
+}
+
+var studyMask = geometryMask(studyArea).rename('study_mask');
+var municipalMask = geometryMask(city).rename('municipal_mask');
+var wc = ee.ImageCollection('ESA/WorldCover/v200').first().select('Map');
+var wc100 = wc.reduceResolution({
+  reducer: ee.Reducer.mode(), maxPixels: 1024
+}).reproject(grid).updateMask(studyMask).rename('worldcover_2021');
+var context = ee.Image.cat([studyMask, municipalMask, wc100]).toFloat();
+
+var products = [
+  "LC08_L2SP_140044_20130417_20200912_02_T1",
+  "LC08_L2SP_140044_20130503_20200913_02_T1",
+  "LC08_L2SP_140044_20131111_20200912_02_T1",
+  "LC08_L2SP_140044_20140404_20200912_02_T1",
+  "LC08_L2SP_140044_20140506_20200911_02_T1",
+  "LC08_L2SP_140044_20140522_20200911_02_T1",
+  "LC08_L2SP_140044_20141029_20200910_02_T1",
+  "LC08_L2SP_140044_20141114_20200910_02_T1",
+  "LC08_L2SP_140044_20141130_20200910_02_T1",
+  "LC08_L2SP_140044_20150407_20200909_02_T1",
+  "LC08_L2SP_140044_20150509_20200909_02_T1",
+  "LC08_L2SP_140044_20150525_20200909_02_T1",
+  "LC08_L2SP_140044_20151117_20200908_02_T1",
+  "LC08_L2SP_140044_20160409_20200907_02_T1",
+  "LC08_L2SP_140044_20160425_20200907_02_T1",
+  "LC08_L2SP_140044_20160511_20200907_02_T1",
+  "LC08_L2SP_140044_20160527_20200906_02_T1",
+  "LC08_L2SP_140044_20161018_20200905_02_T1",
+  "LC08_L2SP_140044_20161103_20200905_02_T1",
+  "LC08_L2SP_140044_20161119_20200905_02_T1",
+  "LC08_L2SP_140044_20170412_20200904_02_T1",
+  "LC08_L2SP_140044_20170428_20200904_02_T1",
+  "LC08_L2SP_140044_20170514_20200904_02_T1",
+  "LC08_L2SP_140044_20171106_20200902_02_T1",
+  "LC08_L2SP_140044_20171122_20200902_02_T1",
+  "LC08_L2SP_140044_20180415_20201015_02_T1",
+  "LC08_L2SP_140044_20180501_20200901_02_T1",
+  "LC08_L2SP_140044_20180517_20200901_02_T1",
+  "LC08_L2SP_140044_20181008_20200830_02_T1",
+  "LC08_L2SP_140044_20181024_20200830_02_T1",
+  "LC08_L2SP_140044_20181109_20200830_02_T1",
+  "LC08_L2SP_140044_20190402_20200829_02_T1",
+  "LC08_L2SP_140044_20190418_20200828_02_T1",
+  "LC08_L2SP_140044_20190520_20200828_02_T1",
+  "LC08_L2SP_140044_20191112_20200825_02_T1",
+  "LC08_L2SP_140044_20191128_20200825_02_T1",
+  "LC08_L2SP_140044_20200404_20200822_02_T1",
+  "LC08_L2SP_140044_20200522_20200820_02_T1",
+  "LC08_L2SP_140044_20201029_20201106_02_T1",
+  "LC08_L2SP_140044_20201114_20210317_02_T1",
+  "LC08_L2SP_140044_20201130_20210316_02_T1",
+  "LC08_L2SP_140044_20210407_20210415_02_T1",
+  "LC08_L2SP_140044_20211117_20211125_02_T1",
+  "LC09_L2SP_140044_20220402_20230423_02_T1",
+  "LC08_L2SP_140044_20220410_20220419_02_T1",
+  "LC09_L2SP_140044_20220418_20230421_02_T1",
+  "LC08_L2SP_140044_20220426_20220503_02_T1",
+  "LC09_L2SP_140044_20220504_20230417_02_T1",
+  "LC09_L2SP_140044_20220520_20230416_02_T1",
+  "LC09_L2SP_140044_20221027_20230324_02_T1",
+  "LC08_L2SP_140044_20221104_20221114_02_T1",
+  "LC09_L2SP_140044_20221112_20230322_02_T1",
+  "LC09_L2SP_140044_20221128_20230320_02_T1",
+  "LC08_L2SP_140044_20230413_20230421_02_T1",
+  "LC09_L2SP_140044_20230507_20230509_02_T1",
+  "LC08_L2SP_140044_20230515_20230523_02_T1",
+  "LC09_L2SP_140044_20230523_20230602_02_T1",
+  "LC09_L2SP_140044_20231014_20231015_02_T1",
+  "LC08_L2SP_140044_20231022_20231031_02_T1",
+  "LC09_L2SP_140044_20231030_20231031_02_T1",
+  "LC08_L2SP_140044_20231107_20231110_02_T1",
+  "LC09_L2SP_140044_20231115_20231117_02_T1",
+  "LC08_L2SP_140044_20231123_20231128_02_T1",
+  "LC08_L2SP_140044_20240415_20240423_02_T1",
+  "LC08_L2SP_140044_20240501_20240511_02_T1",
+  "LC09_L2SP_140044_20241101_20241102_02_T1",
+  "LC09_L2SP_140044_20241117_20241118_02_T1",
+  "LC08_L2SP_140044_20250418_20250425_02_T1",
+  "LC09_L2SP_140044_20250426_20250427_02_T1",
+  "LC08_L2SP_140044_20250504_20250512_02_T1",
+  "LC09_L2SP_140044_20250512_20250514_02_T1",
+  "LC08_L2SP_140044_20251011_20251117_02_T1",
+  "LC08_L2SP_140044_20251112_20251129_02_T1",
+  "LC09_L2SP_140044_20251120_20251122_02_T1",
+  "LC08_L2SP_140044_20251128_20251203_02_T1"
+];
+
+var landsat = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2')
+  .merge(ee.ImageCollection('LANDSAT/LC09/C02/T1_L2'))
+  .filterBounds(studyArea)
+  .filterDate('2013-01-01', '2026-01-01')
+  .filter(ee.Filter.eq('PROCESSING_LEVEL', 'L2SP'))
+  .filter(ee.Filter.inList('LANDSAT_PRODUCT_ID', products));
+
+var check = ee.Dictionary({
+  expected: products.length,
+  retrieved: landsat.size(),
+  missing: ee.List(products).removeAll(
+    landsat.aggregate_array('LANDSAT_PRODUCT_ID')
+  )
+});
+
+function preprocess(im) {
+  var qa = im.select('QA_PIXEL').bitwiseAnd(63).eq(0)
+    .and(im.select('QA_RADSAT').eq(0))
+    .and(im.select('ST_B10').gt(0))
+    .and(im.select('ST_CDIST').gte(100));
+  var lst = im.select('ST_B10')
+    .multiply(0.00341802).add(149).subtract(273.15)
+    .updateMask(qa).rename('LST');
+  var valid = mean100(lst.mask().gt(0).unmask(0, false));
+  return mean100(lst).updateMask(valid.gte(0.70))
+    .updateMask(studyMask).toFloat();
+}
+
+function getDateLST(id) {
+  var im = ee.Image(landsat.filter(
+    ee.Filter.eq('LANDSAT_PRODUCT_ID', id)
+  ).first());
+  return preprocess(im).rename('LST_' + id.split('_')[3]);
+}
+
+check.evaluate(function(result, error) {
+  if (error || !result) {
+    print('Retrieval check failed:', error);
+    return;
+  }
+  print('Expected Landsat products:', result.expected);
+  print('Retrieved Landsat products:', result.retrieved);
+  print('Missing product IDs:', result.missing);
+  if (result.retrieved !== products.length || result.missing.length !== 0) {
+    print('STOP: Product retrieval is incomplete.');
+    return;
+  }
+  // Each verified date has one product; group by year without changing manifest.
+  [[2013,2016],[2017,2019],[2020,2022],[2023,2025]].forEach(function(b) {
+    var ids = products.filter(function(id) {
+      var year = Number(id.split('_')[3].slice(0,4));
+      return year >= b[0] && year <= b[1];
+    });
+    var name = 'Ranchi_UTL_' + b[0] + '_' + b[1];
+    var stack = context.addBands(ee.Image.cat(ids.map(getDateLST)))
+      .toFloat().unmask(NODATA, false);
+    print(name + ' — LST dates:', ids.length);
+    print(name + ' — Total bands:', stack.bandNames().size());
+    Export.image.toDrive({
+      image: stack, description: name,
+      folder: FOLDER, fileNamePrefix: name,
+      region: frame, crs: CRS, crsTransform: TRANSFORM,
+      maxPixels: 5e7, fileFormat: 'GeoTIFF',
+      formatOptions: {noData: NODATA}
+    });
+  });
+  print('FOUR EXPORT TASKS CREATED — only run if rebuilding inputs.');
+});
+
+Map.centerObject(city, 11);
+Map.addLayer(wards.style({
+  color: 'FFFF00', fillColor: '00000000', width: 1
+}), {}, 'Ranchi municipal wards');
