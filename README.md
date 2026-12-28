@@ -21,7 +21,7 @@ This project distinguishes absolute land surface temperature (LST) from the urba
 
 ![Annual thermal landscape, 2024](figures/annual_LST/Ranchi_LST_2024.png)
 
-The 2024 example illustrates the seasonal contrast in absolute surface temperature across the municipality. Seasonal differences are calculated on cells supported in both seasons.
+The 2024 example illustrates the seasonal contrast in absolute surface temperature across the municipality. Seasonal differences are calculated on cells supported in both seasons. [Explore the LST maps for Ranchi (2013–2025; 2021 excluded)](figures/annual_LST) 
 
 ### 2. Seasonal reversal of the surface urban heat island
 
