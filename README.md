@@ -111,7 +111,7 @@ USGS Landsat 8/9 Collection 2 Tier 1 Level 2; ESA WorldCover 2021 v200; NASA/USG
 - [Kumar et al. (2017)](https://www.nature.com/articles/s41598-017-14213-2).
   Scientific Reports, 7, 14054. DOI: 10.1038/s41598-017-14213-2.
 
-This project is a reproducible research portfolio demonstration, not a published manuscript or a claim of unprecedented novelty.
+This project presents a reproducible geospatial research workflow to distinguish absolute surface temperature from the urban-rural thermal contrast. It also examines seasonal reversals and period-dependent thermal changes in a plateau city located in eastern India.
 
 ## License
 
