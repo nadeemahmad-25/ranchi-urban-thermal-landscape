@@ -139,7 +139,7 @@ Seasonal variation in surface urban heat islands in India has been documented in
 
 This project provides a Ranchi-specific, coverage-aware assessment of seasonal surface thermal conditions, rural-reference sensitivity and matched-period thermal change.
 
-### Related projects
+## Related projects
 
 - [Ranchi Urban Heat Hotspots (2013–2025)](https://github.com/nadeemahmad-25/ranchi-urban-heat-heatspots) — A complementary geospatial study examining the spatial distribution, temporal persistence, ward-level patterns and surface characteristics of intra-urban pre-monsoon heat hotspots.
 
